@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Methodology — Game Quality Lookup (MLB)</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { background: #ffffff; }
+    body {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 20px 64px;
+      background: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    .nav { display: flex; gap: 8px; font-size: 13px; margin-bottom: 14px; align-items: center; }
+    .nav b { color: #000000; font-weight: 800; }
+    .nav span.sep { color: #cccccc; }
+    .nav a { color: #666666; text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: #111111; }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #111111;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+      color: #000000;
+    }
+    .sub { font-size: 13px; color: #666666; }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .toc a {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111111;
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid #111111;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+    .toc a:hover { background: #111111; color: #ffffff; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      border: 1px solid #111111;
+      border-radius: 4px;
+      background: #ffffff;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .grid-2 .panel { margin-bottom: 0; }
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px solid #e6e6e6;
+      background: #fafafa;
+    }
+    .p-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #111111;
+    }
+    .p-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #666666;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .p-body {
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: #222222;
+    }
+    .p-body p { margin: 0 0 10px; }
+    .p-body p:last-child { margin-bottom: 0; }
+    .p-body ul { margin: 6px 0 10px 18px; padding: 0; }
+    .p-body li { margin-bottom: 5px; }
+
+    .eq {
+      background: #fafafa;
+      border: 1px solid #e2e2e2;
+      border-left: 3px solid #111111;
+      border-radius: 3px;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #111111;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: #f4f4f4;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #111111;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #eeeeee;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666666;
+      border-bottom: 1px solid #d4d4d4;
+      background: #fafafa;
+    }
+    tr:last-child td { border-bottom: none; }
+    .r { text-align: right; }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 760px) {
+      .tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .tier-card {
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      padding: 8px 6px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .tier-desc {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: #666666;
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-block;
+      min-width: 42px;
+      padding: 3px 7px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .s3 { background: #2166AC; color: #FFFFFF; }
+    .s4 { background: #67A9CF; color: #0B2239; }
+    .s5 { background: #EBE5E0; color: #262626; box-shadow: inset 0 0 0 1px #D4CCC5; }
+    .s6 { background: #EF8A62; color: #231008; }
+    .s7 { background: #DF4B57; color: #FFFFFF; }
+    .s8 { background: #C81E32; color: #FFFFFF; }
+    .s9 { background: #8F1020; color: #FFFFFF; }
+    .s10 {
+      background: linear-gradient(135deg, #EC4899 0%, #A855F7 52%, #4F46E5 100%);
+      color: #FFFFFF;
+      box-shadow: inset 0 0 0 1px rgba(251, 207, 232, 0.5), 0 1px 6px rgba(168, 85, 247, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">MLB Player Lookup</a>
+    <span class="sep">·</span>
+    <b>Methodology</b>
+  </div>
+
+  <div class="head">
+    <div>
+      <h1>Player Game Quality Methodology</h1>
+      <div class="sub">Context-neutral, pitch-by-pitch Run Value framework scoring individual MLB performances on a 1.0–10.0 scale</div>
+    </div>
+  </div>
+
+  <div class="toc">
+    <a href="#core">1. Context-Neutral Run Value</a>
+    <a href="#offense">2. Hitting &amp; Baserunning</a>
+    <a href="#defense">3. Defense &amp; Positioning</a>
+    <a href="#pitching">4. Pitching (Stuff / Loc / Exec)</a>
+    <a href="#twp">5. Two-Way Players</a>
+    <a href="#curves">6. 1–10 Scaling &amp; Tiers</a>
+  </div>
+
+  <div class="panel" id="core">
+    <div class="p-head">
+      <span class="p-lbl">1. Core Principle: Process &amp; Context-Neutral Run Value</span>
+      <span class="p-tag">Statcast · RE24</span>
+    </div>
+    <div class="p-body">
+      <p>Traditional box scores reward or punish players for teammates on base, ballpark geometry, umpire strike calls, and defensive luck. Every action in this model is priced first in <strong>context-neutral Run Value (RV)</strong> calibrated to bases-empty <code>(balls, strikes)</code> expectations built from MLB Statcast pitch-by-pitch data.</p>
+      <ul>
+        <li><strong>Count-Exact Transition Baselines:</strong> Non-BIP events (balls, called strikes, swinging strikes, fouls) use empirical bases-empty <code>delta_run_exp</code> grouped by <code>(balls, strikes, description, is_terminal)</code>. Out costs on balls in play also depend on count (e.g., an out in <code>2-0</code> wastes more equity than in <code>0-2</code>).</li>
+        <li><strong>Umpire-Neutral Taken Pitches:</strong> Called balls and strikes on taken pitches inside the plate zone are evaluated via <code>expected_take_rv = P(called_strike) · RV(called_strike) + (1 - P(called_strike)) · RV(ball)</code> from a 5-fold GroupKFold gradient-boosted classifier (<code>frame_model</code>), removing home-plate umpire variance from both hitters and pitchers.</li>
+        <li><strong>Spray-Adjusted Expected Contact (<code>sxwOBA</code>):</strong> A <code>HistGradientBoostingRegressor</code> predicts expected <code>woba_value</code> on balls in play from <code>launch_speed</code>, <code>launch_angle</code>, <code>pull_air</code>, and <code>spray_abs_air</code>, with empirical Bayes park shrinkage (<code>n / (n + 800)</code>) applied to strip ballpark bias.</li>
+        <li><strong>Blended BIP Valuation:</strong> Non-HR balls in play blend <code>50%</code> actual park-neutral wOBA RV with <code>50%</code> <code>sxwOBA</code> RV (over-the-wall home runs weight <code>85%</code> actual / <code>15%</code> <code>sxwOBA</code>), reducing babip noise while preserving genuine extra-base authority.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel" id="offense">
+      <div class="p-head">
+        <span class="p-lbl">2. Hitting &amp; Baserunning RV</span>
+        <span class="p-tag">Decision · Execution · SB</span>
+      </div>
+      <div class="p-body">
+        <p>Plate-appearance value splits every pitch cleanly into <strong>Swing Decision</strong> and <strong>Execution</strong> against a pre-swing physical pitch expectation model (<code>pitch_model_blend</code> trained on pitch type, handedness, velocity, movement, release extension, plate location, and count):</p>
+        <div class="eq">
+d_dec  = E[RV | Swing or Take] - E[RV | Pitch Context]
+d_exec = RV_blended - E[RV | Swing or Take]
+        </div>
+        <ul>
+          <li><strong>Way-Out Chase Calibration:</strong> Swings well outside the strike zone (<code>|plate_x| &gt; 1.33</code> ft or <code>&gt; 0.5</code> ft above/below zone) apply a <code>1.35×</code> weight on poor decisions and shrink lucky positive contact execution to <code>0.70×</code> (zero-centered via out-of-fold <code>dec_opt2_offset</code>).</li>
+          <li><strong>Stolen Base / Baserunning (<code>SB_EXEC = 0.25</code>):</strong> Prices stolen bases and caught stealings using normalized RE24 by <code>(target_base, outs)</code>, credits <code>25%</code> execution edge over expected safe probability (<code>sb_model</code> on pitcher handedness, pitch type, speed, base/outs/count), and subtracts a per-opportunity baseline tax per time on base (<code>sb_opp_rv</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="defense">
+      <div class="p-head">
+        <span class="p-lbl">3. Defense &amp; Positional Adjustments</span>
+        <span class="p-tag">Range · Framing · Blocking · Pos</span>
+      </div>
+      <div class="p-body">
+        <p>Defensive RV is credited strictly as runs prevented relative to positional peers (positive = saved runs):</p>
+        <ul>
+          <li><strong>Spatial Range (<code>IF 3–6</code> &amp; <code>OF 7–9</code>):</strong> GroupKFold out-of-fold GBR models predict expected BIP RV from batted-ball vector, spray angle, distance, alignment, and double-play state (<code>on_1b_occ</code>, <code>outs</code>). Ground balls through the infield are re-routed by spray angle to the responsible infield zone, teammate throw-drop errors are excluded, and OF range receives an empirical Bayes park adjustment (<code>n / (n + 400)</code>).</li>
+          <li><strong>Catcher Craft:</strong> Sum of probabilistic <strong>Framing</strong> <code>sw(b,s) · (is_CS - P(CS))</code>, dirt-ball <strong>Blocking</strong> (<code>-0.28</code> RV × <code>((WP+PB) - E[WP])</code> for pitches &gt; 0.35 ft below zone), <strong>Throwing</strong> (<code>+0.507·CS - 0.143·SB</code>), and catcher BIP expectation (<code>-0.15</code> baseline).</li>
+          <li><strong>Outfield Arm &amp; Errors:</strong> <code>+0.35</code> RV per outfield assist minus chance tax (<code>of_ast_opp_rv</code>), and <code>-0.35</code> RV for uncharged non-BIP errors.</li>
+        </ul>
+        <table>
+          <thead><tr><th>Position</th><th class="r">Pos Adj / G</th><th class="r">162-G Equiv</th></tr></thead>
+          <tbody>
+            <tr><td>Catcher (<code>C</code>)</td><td class="r">+0.0386</td><td class="r">+6.25 RV</td></tr>
+            <tr><td>Shortstop (<code>SS</code>)</td><td class="r">+0.0231</td><td class="r">+3.75 RV</td></tr>
+            <tr><td>Center Field / Second / Third (<code>CF/2B/3B</code>)</td><td class="r">+0.0077</td><td class="r">+1.25 RV</td></tr>
+            <tr><td>Corner Outfield (<code>LF/RF</code>)</td><td class="r">-0.0231</td><td class="r">-3.75 RV</td></tr>
+            <tr><td>First Base (<code>1B</code>)</td><td class="r">-0.0386</td><td class="r">-6.25 RV</td></tr>
+            <tr><td>Designated Hitter (<code>DH</code>)</td><td class="r">-0.0540</td><td class="r">-8.75 RV</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="pitching">
+    <div class="p-head">
+      <span class="p-lbl">4. Pitching Decomposition: Stuff · Location · Execution</span>
+      <span class="p-tag">Fused Context · Stakes · Workload</span>
+    </div>
+    <div class="p-body">
+      <p>Pitching starts from a <strong>framing-free target (<code>rv_nf</code>)</strong>—taken pitches in the zone use <code>expected_take_rv</code> and double plays get GIDP equity credit—so catcher framing and umpire misses do not distort pitcher grades. Three nested gradient-boosted models partition every pitch relative to pure count/base/inning/TTO/pitch-count expectation:</p>
+      <div class="eq">
+d_stuff = -(E[RV | Stuff + Context] - E[RV | Base Context]) - offset
+d_loc   = -(E[RV | Full Pitch]      - E[RV | Stuff + Context]) - offset
+d_exec  = -(rv_nf - E[RV | Full Pitch]) · w_stakes - offset
+d_pit   = d_stuff + d_loc + d_exec
+      </div>
+      <div class="grid-2" style="margin-top:10px; margin-bottom:0">
+        <div>
+          <ul>
+            <li><strong>Context Features (<code>PITCH_CTX_COLS</code>):</strong> Base state (<code>1B/2B/3B</code>), outs, count, times through the order (<code>tto_ctx</code>), and in-outing fatigue count (<code>outing_pitch_num</code>), alongside velocity, pitch type, handedness, extension, horizontal/vertical break, and plate coordinates.</li>
+            <li><strong>Location vs. Stuff Isolation:</strong> <code>pitch_stuff_model</code> drops <code>(plate_x, plate_z)</code> while retaining pitch shape &amp; game context, cleanly separating physical pitch quality (<strong>Stuff</strong>) from command placement (<strong>Location</strong>).</li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li><strong>Leverage Stakes Multiplier (<code>w_stakes</code>):</strong> Scales execution RV between <code>0.70×</code> and <code>1.85×</code> using <code>sqrt(E[|delta_WE|])</code> predicted from inning, half, outs, inherited runners, and score differential (mean-normalized across MLB).</li>
+            <li><strong>Unified Outing Workload Scale:</strong> Single-outing pitch counts taper smoothly via cosine interpolation from <code>1.00</code> (reliever outings &le; 30 pitches) down to <code>0.55</code> (starter outings &ge; 70 pitches), aligning reliever saves and dominant 100-pitch starts onto the exact same <code>1.0–10.0</code> rating distribution.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel" id="twp">
+      <div class="p-head">
+        <span class="p-lbl">5. Two-Way Player (TWP) Aggregation</span>
+        <span class="p-tag">Threshold · Unified Grade</span>
+      </div>
+      <div class="p-body">
+        <p>Players reaching both <strong>&ge; 50 batting PA</strong> and <strong>&ge; 100 pitches thrown</strong> in a season (e.g., Shohei Ohtani <code>DH/SP</code>) are unified into a single Two-Way Player profile:</p>
+        <ul>
+          <li><strong>Season Rating:</strong> Combines batting + positional RV with total pitching RV against total workload (<code>PA + Batters Faced</code>) on the starter/hitter season curve.</li>
+          <li><strong>Same-Game Two-Way Appearances:</strong> When hitting and pitching in the same game, pitching outing rating is inverted back through <code>rating_to_delta</code> so combined daily RV maps seamlessly onto the <code>1.0–10.0</code> game scale without double-counting workload compression.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="curves">
+      <div class="p-head">
+        <span class="p-lbl">6. 1.0–10.0 Game &amp; Season Curves</span>
+        <span class="p-tag">Piecewise Smooth Map</span>
+      </div>
+      <div class="p-body">
+        <p><strong>Single-Game Rating (<code>rate_game</code>):</strong> Centered at <code>5.0</code> (average game) and capped on <code>[1.0, 10.0]</code> (hitting <code>10.00</code> at ~<code>+3.96</code> scaled RV):</p>
+        <div class="eq">
+d &lt; 0        : 5.0 + 4.08 · tanh(d / 1.4)
+0 &le; d &le; 1.4  : 5.0 + 2.50 · d
+d &gt; 1.4      : 8.5 + 1.58 · tanh((d - 1.4) / 1.4)
+        </div>
+        <p><strong>Season Rating (<code>rate_season</code>):</strong> Evaluates cumulative RV with modest replacement-level workload credit (<code>+20/600 RV per PA</code>, centered at <code>20.0 RV</code>) via <code>5.0 + 5.0 · tanh(adj_RV / 35.0)</code> for hitters/starters, and <code>5.0 + 5.0 · tanh(RV / 24.0)</code> for relievers.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="p-head">
+      <span class="p-lbl">Rating Scale Reference (Savant RdBu · Supernova 10.0)</span>
+      <span class="p-tag">1.0 – 10.0 Visual Tiers</span>
+    </div>
+    <div class="p-body">
+      <div class="tiers">
+        <div class="tier-card"><span class="pill s3">1.0–3.4</span><div class="tier-desc">Rough Outing</div></div>
+        <div class="tier-card"><span class="pill s4">3.5–4.5</span><div class="tier-desc">Below Avg</div></div>
+        <div class="tier-card"><span class="pill s5">4.6–5.5</span><div class="tier-desc">Average (~5.0)</div></div>
+        <div class="tier-card"><span class="pill s6">5.6–6.8</span><div class="tier-desc">Solid Game</div></div>
+        <div class="tier-card"><span class="pill s7">6.9–7.9</span><div class="tier-desc">Strong Game</div></div>
+        <div class="tier-card"><span class="pill s8">8.0–8.9</span><div class="tier-desc">Star Quality</div></div>
+        <div class="tier-card"><span class="pill s9">9.0–9.9</span><div class="tier-desc">Elite / MVP</div></div>
+        <div class="tier-card"><span class="pill s10">10.0</span><div class="tier-desc">Supernova</div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
