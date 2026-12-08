@@ -1289,11 +1289,12 @@
 
     const STATIC_YEARS = [2026, 2025];
     const STATIC_CACHE = {};
+    const DATA_VER = "kp20261208";
 
     async function loadStaticYearData(yr) {
       const key = String(yr);
       if (STATIC_CACHE[key]) return STATIC_CACHE[key];
-      const res = await fetch(`./data/player_lookup_${key}.json`);
+      const res = await fetch(`./data/player_lookup_${key}.json?v=${DATA_VER}`);
       if (!res.ok) throw new Error(`Failed to load ${key} data`);
       const js = await res.json();
       const byUid = {};
