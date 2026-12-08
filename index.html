@@ -998,9 +998,13 @@
       // 2. Clean Top Header
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.80)";
-      ctx.font = `800 15px ${font}`;
-      ctx.fillText(`G A M E   Q U A L I T Y   ·   ${state.year}   M L B`, W / 2, 46);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+      const snHdr = fitSingleText(
+        ctx, `PLAYER GAME QUALITY RATING (PGQR) · ${state.year} MLB`,
+        W - 120, 15, 11, 800, font
+      );
+      ctx.font = `800 ${snHdr.size}px ${font}`;
+      ctx.fillText(snHdr.text, W / 2, 46);
 
       const nFit = fitSingleText(ctx, String(p.n || "").toUpperCase(), W - 140, 68, 38, 900, font);
       ctx.save();
@@ -1090,15 +1094,18 @@
         ctx.restore();
       }
 
-      // 6. Season Footer
+      // 6. Season Footer & PGQR Credit
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
       ctx.font = `700 17px ${font}`;
       ctx.fillText(
         `${state.year} Season ${fmtR(p.rtg)} · Avg ${fmtR(p.avg_g)} · ${fmtRV(p.rv)} RV`,
-        W / 2, H - 56
+        W / 2, H - 58
       );
+      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+      ctx.font = `600 13px ${font}`;
+      ctx.fillText("Player Game Quality Rating (PGQR) · Created by Matthew Epshtein", W / 2, H - 30);
     }
 
     function drawShareGraphic() {
@@ -1176,10 +1183,11 @@
       const fgMain = tObj ? tObj.fg : "#FFFFFF";
       const fgDark = fgMain.toLowerCase() !== "#ffffff" && fgMain.toLowerCase() !== "#fde047";
       ctx.fillStyle = fgDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.85)";
-      ctx.font = `800 20px ${font}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText("GAME QUALITY", 48, 52);
+      const hdrFit = fitSingleText(ctx, "PLAYER GAME QUALITY RATING (PGQR)", splitX - 88, 16, 11, 800, font);
+      ctx.font = `800 ${hdrFit.size}px ${font}`;
+      ctx.fillText(hdrFit.text, 48, 52);
 
       const rtgStr = fmtR(gm.rtg);
       ctx.fillStyle = fgMain;
@@ -1274,6 +1282,9 @@
         `${state.year} Season ${fmtR(p.rtg)} · Avg ${fmtR(p.avg_g)} · ${fmtRV(p.rv)} RV`,
         rx, H - 72
       );
+      ctx.fillStyle = "#888888";
+      ctx.font = `600 13.5px ${font}`;
+      ctx.fillText("Player Game Quality Rating (PGQR) · Created by Matthew Epshtein", rx, H - 44);
     }
 
     const STATIC_YEARS = [2026, 2025];
@@ -1317,6 +1328,14 @@
       const isTWP = p.kind === "TWP";
       const lineStr = String(gRow[4] || "");
       const roleG = isP && lineStr.includes("·") ? lineStr.split("·")[0].trim() : p.pos;
+      const kpRaw = (cache.keyplays && cache.keyplays[`${uid}:${gpk}`]) || [];
+      const nMap = cache.names || {};
+      const plays = kpRaw.map(([inn, title, vsId, dv]) => ({
+        inn,
+        title,
+        vs: nMap[String(vsId)] || "",
+        dv,
+      }));
       state.shareData = {
         gpk: Number(gpk),
         player: p,
@@ -1334,7 +1353,7 @@
           stuff: isP ? gRow[9] : (isTWP ? gRow[10] : undefined),
           loc: isP ? gRow[10] : (isTWP ? gRow[11] : undefined),
         },
-        plays: [],
+        plays,
       };
       document.getElementById("share-title").textContent =
         `${state.shareData.player.n.toUpperCase()} · ${state.shareData.game.date}`;
