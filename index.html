@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Game Quality Lookup — MLB</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { background: #ffffff; }
+    body {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 20px 48px;
+      background: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav { display: flex; gap: 8px; font-size: 13px; margin-bottom: 14px; }
+    .nav b { color: #000000; font-weight: 800; }
+    .nav span.sep { color: #cccccc; }
+    .nav a { color: #666666; text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: #111111; }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 3px;
+      letter-spacing: -0.02em;
+      color: #000000;
+    }
+    .sub { font-size: 13px; color: #666666; font-variant-numeric: tabular-nums; }
+
+    .ctrls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .inp, .sel {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 3px;
+      font-family: inherit;
+    }
+    .inp { width: 250px; font-weight: 500; }
+    .inp::placeholder { color: #999999; }
+    .inp:focus, .sel:focus { outline: none; background: #fafafa; }
+    .sel { font-weight: 700; cursor: pointer; }
+    .year-sel {
+      font: inherit;
+      font-weight: 800;
+      color: #111111;
+      background: #ffffff;
+      border: 1px solid #d0d0d0;
+      border-radius: 5px;
+      padding: 0 6px;
+      margin-right: 4px;
+      cursor: pointer;
+    }
+    .year-sel:hover, .year-sel:focus { border-color: #111111; outline: none; }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid #111111;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .seg button {
+      border: 0;
+      border-left: 1px solid #111111;
+      background: #ffffff;
+      color: #444444;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .seg button:first-child { border-left: 0; }
+    .seg button.active { background: #111111; color: #ffffff; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #111111;
+      background: #ffffff;
+    }
+    .p-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #666666;
+    }
+
+    .p-list {
+      max-height: 676px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    .p-list::-webkit-scrollbar, .tbl-wrap::-webkit-scrollbar { width: 6px; }
+    .p-list::-webkit-scrollbar-track, .tbl-wrap::-webkit-scrollbar-track { background: #ffffff; }
+    .p-list::-webkit-scrollbar-thumb, .tbl-wrap::-webkit-scrollbar-thumb {
+      background: #cccccc;
+      border-radius: 3px;
+    }
+    .p-list::-webkit-scrollbar-thumb:hover, .tbl-wrap::-webkit-scrollbar-thumb:hover {
+      background: #999999;
+    }
+
+    .p-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #eeeeee;
+      cursor: pointer;
+      transition: background-color .12s ease;
+    }
+    .p-item:last-child { border-bottom: 0; }
+    .p-item:hover { background: #fafafa; }
+    .p-item.is-active { background: #f3f3f3; }
+    .p-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #111111;
+    }
+    .p-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-sub {
+      font-size: 11px;
+      color: #666666;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-rv {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-rv b { display: block; font-size: 12.5px; font-weight: 800; color: #111111; }
+    .p-rv span { display: block; font-size: 10px; color: #777777; }
+
+    .right-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .prof-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid #eeeeee;
+    }
+    .prof-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .prof-name { font-size: 20px; font-weight: 800; color: #000000; letter-spacing: -0.02em; }
+    .prof-meta { font-size: 12.5px; color: #666666; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .prof-kpis { display: flex; gap: 16px; align-items: center; }
+    .kpi { text-align: right; font-variant-numeric: tabular-nums; }
+    .kpi-l {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: #666666;
+      margin-bottom: 3px;
+    }
+    .kpi-v { font-size: 15px; font-weight: 800; color: #111111; }
+
+    .prof-bars {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 26px;
+      padding: 11px 18px;
+      background: #fafafa;
+      border-bottom: 1px solid #eeeeee;
+    }
+    .bar-card { display: flex; align-items: baseline; gap: 7px; }
+    .bar-head {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-head span.lbl { color: #666666; text-transform: uppercase; letter-spacing: .04em; font-size: 10px; font-weight: 800; }
+    .div-track {
+      position: relative;
+      height: 6px;
+      background: #e9e9e9;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .div-mid {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #bbbbbb;
+      z-index: 2;
+    }
+    .div-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #00A81E;
+      border-radius: 3px;
+    }
+    .div-fill.neg { background: #DC0C00; }
+    .m-val { font-weight: 800; color: #00A81E; }
+    .m-val.neg { color: #DC0C00; }
+    .m-val.zero { color: #888888; }
+    .prof-substats {
+      padding: 9px 18px;
+      font-size: 12px;
+      color: #555555;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .prof-substats b { color: #111111; }
+
+    .chart-wrap { position: relative; padding: 12px 16px 10px; }
+    .chart-tip {
+      position: absolute;
+      pointer-events: none;
+      background: #111111;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+      display: none;
+      z-index: 10;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tbl-wrap {
+      max-height: 332px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #666666;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #111111;
+      z-index: 2;
+    }
+    th.r, td.r { text-align: right; }
+    th.c, td.c { text-align: center; }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #eeeeee;
+      color: #111111;
+    }
+    tbody tr { cursor: pointer; transition: background-color .1s ease; }
+    tbody tr:hover { background: #f6f6f6; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .g-link { color: #666666; font-size: 11px; font-weight: 700; }
+
+    .pill {
+      display: inline-block;
+      min-width: 38px;
+      padding: 3px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .pill.lg { min-width: 44px; padding: 4px 6px; font-size: 12.5px; }
+    .pill.xl { min-width: 56px; padding: 8px 9px; font-size: 17px; border-radius: 4px; }
+    .s9 { background: #374DF5; }
+    .s8 { background: #00ADC4; }
+    .s7 { background: #00C424; }
+    .s6 { background: #D9AF00; }
+    .s5 { background: #ED7E07; }
+    .s4 { background: #DC0C00; }
+    .empty { padding: 28px 16px; text-align: center; color: #777777; font-size: 13px; }
+
+    .share-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color .12s ease, color .12s ease;
+    }
+    .share-btn:hover { background: #111111; color: #ffffff; }
+
+    #share-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, .52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #share-modal.open { display: flex; }
+    .share-box {
+      width: 100%;
+      max-width: min(840px, 94vw);
+      background: #ffffff;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .share-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #111111;
+      background: #ffffff;
+    }
+    .share-actions { display: flex; gap: 6px; align-items: center; }
+    .act-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #111111;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .act-btn.prim { background: #111111; color: #ffffff; }
+    .share-stage {
+      padding: 14px;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+    #share-canvas {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: calc(86vh - 28px);
+      height: auto;
+      border: 1px solid #111111;
+      border-radius: 4px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <b>MLB Player Lookup</b>
+  </div>
+
+  <div class="head">
+    <div>
+      <h1><select id="year-sel" class="year-sel" aria-label="Season year"><option value="2026">2026</option></select> Player Game Quality</h1>
+      <div class="sub" id="sub-line">Loading MLB hitters &amp; pitchers · Single-game &amp; season quality (1–10 RV)…</div>
+    </div>
+    <div class="ctrls">
+      <input id="q-inp" class="inp" type="search" placeholder="Search player (e.g. Mason Miller, Cal Raleigh)…" autocomplete="off" />
+      <div class="seg" id="role-seg">
+        <button data-role="ALL" class="active">All</button>
+        <button data-role="BAT">Hitters</button>
+        <button data-role="SP">SP</button>
+        <button data-role="RP">RP</button>
+      </div>
+      <select id="team-sel" class="sel"></select>
+      <select id="sort-sel" class="sel">
+        <option value="rtg">Sort: Season Rating</option>
+        <option value="avg_g">Sort: Avg Game</option>
+        <option value="best_r">Sort: Best Game</option>
+        <option value="rv">Sort: Total RV</option>
+      </select>
+      <select id="theme-sel" class="sel" title="Rating color theme"></select>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="p-head">
+        <span class="p-lbl" id="dir-lbl">PLAYERS</span>
+        <span class="p-lbl" id="dir-cnt">0</span>
+      </div>
+      <div class="p-list" id="p-list"></div>
+    </div>
+
+    <div class="right-col">
+      <div class="panel" id="prof-panel">
+        <div class="empty">Select a player on the left or type a name above.</div>
+      </div>
+
+      <div class="panel" id="chart-panel" style="display:none">
+        <div class="p-head">
+          <span class="p-lbl" id="chart-lbl">2026 GAME QUALITY RATINGS</span>
+          <div class="seg" id="chart-mode">
+            <button data-mode="bars" class="active">Per game</button>
+            <button data-mode="roll">10G rolling</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div id="chart-svg"></div>
+          <div class="chart-tip" id="chart-tip"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="log-panel" style="display:none">
+        <div class="p-head">
+          <span class="p-lbl" id="log-lbl">2026 GAME LOG</span>
+          <div class="seg" id="log-sort">
+            <button data-lsort="latest" class="active">Latest</button>
+            <button data-lsort="best">Best</button>
+            <button data-lsort="worst">Worst</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Opp</th>
+                <th>Score</th>
+                <th>Line</th>
+                <th class="r" id="th-s1">Offense</th>
+                <th class="r" id="th-loc" style="display:none">Location</th>
+                <th class="r" id="th-s2">Defense</th>
+                <th class="r">Total RV</th>
+                <th class="c">Rating</th>
+                <th class="c">Card</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="share-modal">
+    <div class="share-box" onclick="event.stopPropagation()">
+      <div class="share-bar">
+        <span class="p-lbl" id="share-title">SHARE CARD</span>
+        <div class="share-actions">
+          <button class="act-btn" id="copy-png">Copy PNG</button>
+          <button class="act-btn prim" id="dl-png">Download PNG</button>
+        </div>
+      </div>
+      <div class="share-stage">
+        <canvas id="share-canvas" width="1080" height="1200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script>
+    const roundR = (v) => Math.round(Number(v) * 10) / 10;
+    const fmtR = (v) => roundR(v).toFixed(1);
+    const tierCls = (r) => {
+      const v = roundR(r);
+      return v >= 10.0 ? "s10" : v >= 9.0 ? "s9" : v >= 8.0 ? "s8" : v >= 6.9 ? "s7" : v >= 5.6 ? "s6" : v >= 4.6 ? "s5" : v >= 3.5 ? "s4" : "s3";
+    };
+    const tierHex = (r) => window.themeTierHex ? window.themeTierHex(r) : "#374DF5";
+    const fmtRV = (v) => `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}`;
+    const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    const state = {
+      year: 2026,
+      years: [2026],
+      players: [],
+      teams: [],
+      q: "",
+      role: "ALL",
+      team: "ALL",
+      sort: "rtg",
+      activeUid: null,
+      activeName: "",
+      detail: null,
+      chartMode: "bars",
+      logSort: "latest",
+      shareTheme: "light",
+      shareData: null,
+      splitSL: true,
+    };
+
+    function filteredPlayers() {
+      const q = state.q.trim().toLowerCase();
+      const out = state.players.filter((p) => {
+        if (state.role === "BAT" && p.kind !== "BAT" && p.kind !== "TWP") return false;
+        if (state.role === "SP" && !(p.kind === "TWP" || (p.kind === "PIT" && p.pos === "SP"))) return false;
+        if (state.role === "RP" && (p.kind !== "PIT" || p.pos !== "RP")) return false;
+        if (state.team !== "ALL" && p.t !== state.team) return false;
+        if (q) {
+          const hay = `${p.n} ${p.t} ${p.pos}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const k = state.sort;
+      out.sort((a, b) => (b[k] - a[k]) || (b.rv - a.rv));
+      return out;
+    }
+
+    function renderDirectory() {
+      const list = filteredPlayers();
+      document.getElementById("dir-cnt").textContent = `${list.length.toLocaleString()} players`;
+      const el = document.getElementById("p-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">No ${state.year} MLB players found.</div>`;
+        return;
+      }
+      const maxRows = 250;
+      const slice = list.slice(0, maxRows);
+      el.innerHTML = slice.map((p) => {
+        const act = p.uid === state.activeUid ? " is-active" : "";
+        const vol = p.kind === "PIT" ? p.extra.ip : `${p.pa} PA`;
+        return `<div class="p-item${act}" data-uid="${esc(p.uid)}">
+          <span class="pill ${tierCls(p.rtg)}">${fmtR(p.rtg)}</span>
+          <div style="min-width:0">
+            <div class="p-name">${esc(p.n)}</div>
+            <div class="p-sub">${esc(p.t)} · ${esc(p.pos)} · ${p.g} G · ${esc(vol)}</div>
+          </div>
+          <div class="p-rv">
+            <b>${fmtRV(p.rv)}</b>
+            <span>Avg ${fmtR(p.avg_g)}</span>
+          </div>
+        </div>`;
+      }).join("") + (list.length > maxRows ? `<div class="empty">Showing top ${maxRows} of ${list.length}. Narrow search to view more.</div>` : "");
+
+      el.querySelectorAll(".p-item").forEach((row) => {
+        row.onclick = () => selectPlayer(row.dataset.uid);
+      });
+    }
+
+    function divBarHtml(label, val) {
+      const v = Number(val) || 0;
+      const cls = v < -0.005 ? "neg" : (Math.abs(v) <= 0.005 ? "zero" : "");
+      return `<div class="bar-card">
+        <div class="bar-head">
+          <span class="lbl">${label}</span>
+          <span class="m-val ${cls}">${fmtRV(v)}</span>
+        </div>
+      </div>`;
+    }
+
+    function renderProfile() {
+      const det = state.detail;
+      if (!det || !det.player) return;
+      const p = det.player;
+      const games = det.games || [];
+      const isP = p.kind === "PIT";
+      const isTWP = p.kind === "TWP";
+      const useSplit = isP && state.splitSL && p.stuff !== undefined;
+      const s1Lbl = isTWP ? "Offense" : (useSplit ? "Stuff" : (isP ? "Stuff/Loc" : "Offense"));
+      const s2Lbl = isTWP ? "Pitching" : (isP ? "Exec" : "Defense");
+      const barMax = 100;
+
+      let extraBits = "";
+      if (isTWP) {
+        const e = p.extra;
+        extraBits = `
+          <span>Hit / Pit <b>${e.bat_g} G / ${e.pit_g} GS</b></span>
+          <span>PA / IP <b>${e.bat_pa} / ${e.ip}</b></span>
+          <span>Dec / Bat Exec <b>${fmtRV(e.dec)} / ${fmtRV(e.exec)}</b></span>
+          <span>Stuff / Loc / Pit Exec <b>${fmtRV(p.stuff)} / ${fmtRV(p.loc)} / ${fmtRV(e.p_exec)}</b></span>`;
+      } else if (isP) {
+        const e = p.extra;
+        const splitRole = e.sp_g && e.rp_g ? `${e.sp_g} GS / ${e.rp_g} RP` : p.pos;
+        extraBits = `
+          <span>Role <b>${splitRole}</b></span>
+          <span>Pitches <b>${e.pitches.toLocaleString()}</b></span>
+          <span>IP <b>${e.ip}</b></span>
+          <span>H / R <b>${e.h} / ${e.r}</b></span>
+          <span>K / BB <b>${e.k} / ${e.bb}</b></span>`;
+      } else {
+        const e = p.extra;
+        const isC = p.pos === "C" || Math.abs(e.frm) > 0.005;
+        const defBit = isC
+          ? `<span>Framing <b>${fmtRV(e.frm)}</b></span>`
+          : `<span>Range <b>${fmtRV(e.rng)}</b></span>`;
+        extraBits = `
+          <span>PA / AB <b>${p.pa} / ${e.ab}</b></span>
+          <span>Dec / Exec <b>${fmtRV(e.dec)} / ${fmtRV(e.exec)}</b></span>
+          <span>Baserunning <b>${fmtRV(e.sb_rv)}</b></span>
+          ${defBit}`;
+      }
+
+      document.getElementById("prof-panel").innerHTML = `
+        <div class="prof-top">
+          <div class="prof-id">
+            <span class="pill xl ${tierCls(p.rtg)}">${fmtR(p.rtg)}</span>
+            <div style="min-width:0">
+              <div class="prof-name">${esc(p.n)}</div>
+              <div class="prof-meta">${esc(p.t)} · ${esc(p.pos)} · ${p.g} G · ${esc(p.line)}</div>
+            </div>
+          </div>
+          <div class="prof-kpis">
+            <div class="kpi"><span class="kpi-l">Avg Game</span><span class="pill ${tierCls(p.avg_g)}">${fmtR(p.avg_g)}</span></div>
+            <div class="kpi"><span class="kpi-l">Best Game</span><span class="pill ${tierCls(p.best_r)}">${fmtR(p.best_r)}</span></div>
+            <div class="kpi"><span class="kpi-l">Season RV</span><span class="kpi-v">${fmtRV(p.rv)}</span></div>
+          </div>
+        </div>
+        <div class="prof-bars">
+          ${isTWP
+            ? `${divBarHtml("Offense", p.sub1)}${divBarHtml("Pitching", p.sub2)}${divBarHtml("Pos", p.extra.def_rv)}`
+            : (useSplit
+              ? `${divBarHtml("Stuff", p.stuff)}${divBarHtml("Location", p.loc)}${divBarHtml(s2Lbl, p.sub2)}`
+              : `${divBarHtml(s1Lbl, p.sub1)}${divBarHtml(s2Lbl, p.sub2)}`)}
+          ${divBarHtml("Total RV", p.rv)}
+        </div>
+        <div class="prof-substats">${extraBits}</div>`;
+
+      document.getElementById("chart-panel").style.display = games.length ? "block" : "none";
+      document.getElementById("log-panel").style.display = games.length ? "block" : "none";
+      document.getElementById("th-s1").textContent = s1Lbl;
+      document.getElementById("th-loc").style.display = useSplit ? "" : "none";
+      document.getElementById("th-s2").textContent = s2Lbl;
+      renderChart(p, games);
+      renderLog(p, games);
+    }
+
+    function renderPerGameBars(p, games, box, tip) {
+      const n = games.length;
+      const mean = games.reduce((s, g) => s + Number(g[8]), 0) / n;
+      document.getElementById("chart-lbl").textContent =
+        `${state.year} GAME QUALITY (${n} G · AVG ${fmtR(mean)}) · ${p.n.toUpperCase()}`;
+
+      const W = 680, H = 196, L = 34, R = 14, T = 12, B = 24;
+      const pw = W - L - R, ph = H - T - B;
+      const yAt = (r) => T + ((10 - Math.max(1, Math.min(10, r))) / 9) * ph;
+      const yBase = yAt(1);
+
+      const grid = [10, 7.5, 5, 2.5, 1].map((v) => {
+        const y = yAt(v);
+        const dash = v === 5 ? ` stroke-dasharray="3 3" stroke="#888888"` : ` stroke="#eeeeee"`;
+        return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"${dash} stroke-width="1"/>
+          <text x="${L - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#777777">${v.toFixed(1)}</text>`;
+      }).join("");
+
+      const slot = pw / n;
+      const gap = n > 100 ? 0.8 : n > 55 ? 1.2 : 1.8;
+      const bw = Math.max(2.0, slot - gap);
+      const bars = games.map((g, i) => {
+        const val = Number(g[8]);
+        const y = yAt(val);
+        const bh = Math.max(2, yBase - y);
+        const x = L + i * slot + (slot - bw) / 2;
+        return `<rect class="g-bar" data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${tierHex(val)}" rx="1" style="cursor:pointer"/>`;
+      }).join("");
+
+      const idxTicks = n <= 2 ? games.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
+      const xTicks = idxTicks.map((i) => {
+        const x = L + (i + 0.5) * slot;
+        const anchor = i === 0 ? "start" : (i === n - 1 ? "end" : "middle");
+        return `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="9.5" fill="#777777">${games[i][1]}</text>`;
+      }).join("");
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+        ${grid}
+        ${bars}
+        <line x1="${L}" y1="${T}" x2="${L}" y2="${yBase}" stroke="#111111" stroke-width="1"/>
+        <line x1="${L}" y1="${yBase}" x2="${W - R}" y2="${yBase}" stroke="#111111" stroke-width="1"/>
+        ${xTicks}
+      </svg>`;
+
+      box.querySelectorAll(".g-bar").forEach((bar) => {
+        const g = games[Number(bar.dataset.i)];
+        bar.onmouseenter = () => {
+          tip.textContent = `${g[1]} ${g[2]} (${g[3]}) · ${g[4]} · ${fmtR(g[8])}`;
+          tip.style.display = "block";
+          const wrapRect = box.parentElement.getBoundingClientRect();
+          const bRect = bar.getBoundingClientRect();
+          const left = Math.min(wrapRect.width - tip.offsetWidth - 8, Math.max(8, bRect.left + bRect.width / 2 - wrapRect.left - tip.offsetWidth / 2));
+          const top = Math.max(4, bRect.top - wrapRect.top - 28);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        };
+        bar.onmouseleave = () => { tip.style.display = "none"; };
+        bar.onclick = () => {
+          window.location.href = `replay_2026.html?gpk=${g[0]}&uid=${encodeURIComponent(p.uid)}&year=${state.year}`;
+        };
+      });
+    }
+
+    function renderChart(p, games) {
+      const box = document.getElementById("chart-svg");
+      const tip = document.getElementById("chart-tip");
+      tip.style.display = "none";
+      if (!games.length) { box.innerHTML = ""; return; }
+      if (state.chartMode === "bars") return renderPerGameBars(p, games, box, tip);
+
+      const isRoll = state.chartMode === "roll";
+      document.getElementById("chart-lbl").textContent = isRoll
+        ? `${state.year} 10-GAME QUALITY AVG · ${p.n.toUpperCase()}`
+        : `${state.year} GAME QUALITY (${games.length} G) · ${p.n.toUpperCase()}`;
+
+      const pts = games.map((g, i) => {
+        let yv = g[8];
+        if (isRoll) {
+          const lo = Math.max(0, i - 9);
+          let sum = 0;
+          for (let j = lo; j <= i; j++) sum += games[j][8];
+          yv = sum / (i - lo + 1);
+        }
+        return { g, i, val: yv };
+      });
+
+      const W = 680, H = 190, L = 34, R = 14, T = 12, B = 24;
+      const pw = W - L - R, ph = H - T - B;
+      const xAt = (i) => L + (pts.length === 1 ? pw / 2 : (i / (pts.length - 1)) * pw);
+      const yAt = (r) => T + ((10 - Math.max(1, Math.min(10, r))) / 9) * ph;
+
+      const grid = [10, 7.5, 5, 2.5, 1].map((v) => {
+        const y = yAt(v);
+        const dash = v === 5 ? ` stroke-dasharray="3 3" stroke="#999999"` : ` stroke="#eeeeee"`;
+        return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"${dash} stroke-width="1"/>
+          <text x="${L - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#777777">${v.toFixed(1)}</text>`;
+      }).join("");
+
+      const poly = pts.map((pt) => `${xAt(pt.i).toFixed(1)},${yAt(pt.val).toFixed(1)}`).join(" ");
+      const rDot = pts.length > 90 ? 2.6 : pts.length > 45 ? 3.2 : 4.0;
+      const dots = pts.map((pt) => {
+        const cx = xAt(pt.i).toFixed(1), cy = yAt(pt.val).toFixed(1);
+        return `<circle class="c-pt" data-i="${pt.i}" cx="${cx}" cy="${cy}" r="${rDot}" fill="${tierHex(pt.val)}" stroke="#111111" stroke-width="1" style="cursor:pointer"/>`;
+      }).join("");
+
+      const idxTicks = pts.length <= 2 ? pts.map((x) => x.i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+      const xTicks = idxTicks.map((i) => {
+        const anchor = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+        return `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="9.5" fill="#777777">${pts[i].g[1]}</text>`;
+      }).join("");
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+        ${grid}
+        <polyline fill="none" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+        ${dots}
+        ${xTicks}
+      </svg>`;
+
+      box.querySelectorAll(".c-pt").forEach((c) => {
+        const idx = Number(c.dataset.i);
+        const pt = pts[idx];
+        c.onmouseenter = (e) => {
+          const g = pt.g;
+          tip.textContent = `${g[1]} ${g[2]} (${g[3]}) · ${g[4]} · ${fmtR(pt.val)}`;
+          tip.style.display = "block";
+          const wrapRect = box.parentElement.getBoundingClientRect();
+          const ptRect = c.getBoundingClientRect();
+          const left = Math.min(wrapRect.width - tip.offsetWidth - 8, Math.max(8, ptRect.left - wrapRect.left - tip.offsetWidth / 2));
+          const top = Math.max(4, ptRect.top - wrapRect.top - 28);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        };
+        c.onmouseleave = () => { tip.style.display = "none"; };
+        c.onclick = () => {
+          window.location.href = `replay_2026.html?gpk=${pt.g[0]}&uid=${encodeURIComponent(p.uid)}&year=${state.year}`;
+        };
+      });
+    }
+
+    function renderLog(p, games) {
+      let rows = [...games];
+      if (state.logSort === "best") rows.sort((a, b) => b[8] - a[8] || b[7] - a[7]);
+      else if (state.logSort === "worst") rows.sort((a, b) => a[8] - b[8] || a[7] - b[7]);
+      else rows.sort((a, b) => b[1].localeCompare(a[1]) || b[0] - a[0]);
+
+      document.getElementById("log-lbl").textContent = `${state.year} GAME LOG (${rows.length}) · CLICK ROW TO OPEN REPLAY`;
+      const tbody = document.getElementById("log-body");
+      const useSplit = p.kind === "PIT" && state.splitSL;
+      tbody.innerHTML = rows.map((g) => `
+        <tr data-gpk="${g[0]}">
+          <td>${esc(g[1])}</td>
+          <td><b>${esc(g[2])}</b></td>
+          <td>${esc(g[3])}</td>
+          <td>${esc(g[4])}</td>
+          ${useSplit
+            ? `<td class="r">${fmtRV(g[9] ?? g[5])}</td><td class="r">${fmtRV(g[10] ?? 0)}</td>`
+            : `<td class="r">${fmtRV(g[5])}</td>`}
+          <td class="r">${fmtRV(g[6])}</td>
+          <td class="r"><b>${fmtRV(g[7])}</b></td>
+          <td class="c"><span class="pill ${tierCls(g[8])}">${fmtR(g[8])}</span></td>
+          <td class="c"><button class="share-btn" data-gpk="${g[0]}">Share</button></td>
+        </tr>`).join("");
+
+      tbody.querySelectorAll(".share-btn").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openShareModal(Number(btn.dataset.gpk), p.uid);
+        };
+      });
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        tr.onclick = () => {
+          window.location.href = `replay_2026.html?gpk=${tr.dataset.gpk}&uid=${encodeURIComponent(p.uid)}&year=${state.year}`;
+        };
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxW, maxLines) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const nxt = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(nxt).width > maxW && cur) {
+          lines.push(cur);
+          cur = w;
+          if (lines.length === maxLines) break;
+        } else {
+          cur = nxt;
+        }
+      }
+      if (lines.length < maxLines && cur) lines.push(cur);
+      if (lines.length === maxLines && words.length > 0) {
+        const joined = lines.join(" ");
+        if (joined.length < String(text || "").length - 2) {
+          lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S{0,3}$/, "") + "…";
+        }
+      }
+      return lines;
+    }
+
+    function fitSingleText(ctx, text, maxW, maxPx, minPx, weight, font) {
+      let sz = maxPx;
+      while (sz > minPx) {
+        ctx.font = `${weight} ${sz}px ${font}`;
+        if (ctx.measureText(text).width <= maxW) break;
+        sz -= 2;
+      }
+      let out = text;
+      ctx.font = `${weight} ${sz}px ${font}`;
+      if (ctx.measureText(out).width > maxW) {
+        while (out.length > 4 && ctx.measureText(`${out}…`).width > maxW) {
+          out = out.slice(0, -1);
+        }
+        out = `${out}…`;
+      }
+      return { text: out, size: sz };
+    }
+
+    function drawSupernovaShareGraphic(ctx, W, H, font, data, kpis) {
+      const gm = data.game, p = data.player, plays = data.plays || [];
+
+      // 1. Exact Supernova gradient (#EC4899 -> #A855F7 -> #4F46E5) + soft depth
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#EC4899");
+      bg.addColorStop(0.52, "#A855F7");
+      bg.addColorStop(1, "#4F46E5");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const vig = ctx.createRadialGradient(W / 2, H * 0.48, 220, W / 2, H * 0.48, 830);
+      vig.addColorStop(0, "rgba(255, 255, 255, 0.12)");
+      vig.addColorStop(0.55, "rgba(20, 8, 50, 0.03)");
+      vig.addColorStop(1, "rgba(15, 5, 42, 0.28)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle starfield & delicate 4-point flares
+      let seed = ((Number(data.gpk) || 777) * 2654435761 ^ (Number(p.pid) || 17) * 40503) >>> 0;
+      const rnd = () => {
+        seed = (1664525 * seed + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < 85; i++) {
+        const sx = rnd() * W, sy = rnd() * H;
+        const sr = 0.7 + rnd() * 1.5;
+        ctx.globalAlpha = 0.14 + rnd() * 0.40;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const drawSpark = (fx, fy, rad) => {
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.beginPath();
+        ctx.moveTo(0, -rad);
+        ctx.quadraticCurveTo(0, 0, rad, 0);
+        ctx.quadraticCurveTo(0, 0, 0, rad);
+        ctx.quadraticCurveTo(0, 0, -rad, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -rad);
+        ctx.fill();
+        ctx.restore();
+      };
+      [[148, 152, 10], [934, 166, 11], [158, 992, 8], [922, 982, 9]]
+        .forEach(([fx, fy, fr]) => drawSpark(fx, fy, fr));
+
+      const cy10 = 516;
+
+      // Soft luminous supernova halo behind "10"
+      const halo = ctx.createRadialGradient(W / 2, cy10, 30, W / 2, cy10, 410);
+      halo.addColorStop(0, "rgba(255, 255, 255, 0.36)");
+      halo.addColorStop(0.50, "rgba(254, 240, 138, 0.10)");
+      halo.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(W / 2, cy10, 410, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Clean Top Header
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.80)";
+      ctx.font = `800 15px ${font}`;
+      ctx.fillText(`G A M E   Q U A L I T Y   ·   ${state.year}   M L B`, W / 2, 46);
+
+      const nFit = fitSingleText(ctx, String(p.n || "").toUpperCase(), W - 140, 68, 38, 900, font);
+      ctx.save();
+      ctx.shadowColor = "rgba(20, 6, 48, 0.22)";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `900 ${nFit.size}px ${font}`;
+      ctx.fillText(nFit.text, W / 2, 74);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.font = `700 20px ${font}`;
+      ctx.fillText(`${p.t} · ${gm.role} · ${gm.matchup || gm.opp} · ${gm.date}`, W / 2, 152);
+
+      // 3. Colossal Sculpted "10" (no decimal) in the open center
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `900 710px ${font}`;
+      const numGrad = ctx.createLinearGradient(0, cy10 - 310, 0, cy10 + 310);
+      numGrad.addColorStop(0, "#FFFFFF");
+      numGrad.addColorStop(0.58, "#FDF2F8");
+      numGrad.addColorStop(1, "#DDD6FE");
+      ctx.shadowColor = "rgba(20, 6, 48, 0.30)";
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = numGrad;
+      ctx.fillText("10", W / 2, cy10 + 24);
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.50)";
+      ctx.strokeText("10", W / 2, cy10 + 24);
+      ctx.restore();
+
+      // 4. All 4 stats in a compact 4-column row along the bottom
+      const padX = 56, colW = (W - padX * 2) / 4;
+      kpis.slice(0, 4).forEach(([v, l], i) => {
+        const cx = padX + colW * (i + 0.5);
+        const y = 914;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.shadowColor = "rgba(20, 8, 45, 0.24)";
+        ctx.shadowBlur = 10;
+
+        const vFit = fitSingleText(ctx, String(v), colW - 20, 44, 24, 900, font);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `900 ${vFit.size}px ${font}`;
+        ctx.fillText(vFit.text, cx, y);
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, y + 50);
+        ctx.lineTo(cx + 16, y + 50);
+        ctx.stroke();
+
+        const lFit = fitSingleText(ctx, String(l).toUpperCase(), colW - 14, 12, 9.5, 800, font);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.80)";
+        ctx.font = `800 ${lFit.size}px ${font}`;
+        ctx.fillText(lFit.text, cx, y + 60);
+        ctx.restore();
+      });
+
+      // 5. Key Moments tucked neatly above the footer
+      const showPlays = plays.slice(0, 3).map((pl) => {
+        const cleanTitle = (pl.title || "Play").replace(/^Defense\s*·\s*/i, "Catch / ");
+        return pl.vs ? `${pl.inn} · ${cleanTitle} (${pl.vs})` : `${pl.inn} · ${cleanTitle}`;
+      });
+      if (showPlays.length) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+        ctx.font = `800 12.5px ${font}`;
+        ctx.fillText("K E Y   M O M E N T S", W / 2, 1026);
+
+        const rowTxt = showPlays.join("   ·   ");
+        const mFit = fitSingleText(ctx, rowTxt, W - 120, 20, 14, 700, font);
+        ctx.shadowColor = "rgba(20, 8, 45, 0.24)";
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        ctx.font = `700 ${mFit.size}px ${font}`;
+        ctx.fillText(mFit.text, W / 2, 1048);
+        ctx.restore();
+      }
+
+      // 6. Season Footer
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.font = `700 17px ${font}`;
+      ctx.fillText(
+        `${state.year} Season ${fmtR(p.rtg)} · Avg ${fmtR(p.avg_g)} · ${fmtRV(p.rv)} RV`,
+        W / 2, H - 56
+      );
+    }
+
+    function drawShareGraphic() {
+      const data = state.shareData;
+      if (!data) return;
+      const canvas = document.getElementById("share-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      const gm = data.game, p = data.player, plays = data.plays || [];
+      const isP = p.kind === "PIT";
+
+      // Build 4 clean stat KPI rows (shared by Supernova 10 & Swiss Split Monolith)
+      const lineParts = String(gm.line || "").split("·").map((s) => s.trim()).filter(Boolean);
+      let kpis;
+      if (p.kind === "TWP") {
+        const segs = String(gm.line || "").split("|").map((s) => s.trim());
+        const pitOnly = segs.length === 1 && /^(SP|RP)\s*·/.test(segs[0]);
+        const batL = pitOnly ? "Did not bat" : (segs[0] || "—");
+        const rawPit = pitOnly ? segs[0] : (segs[1] || "Did not pitch");
+        const pitL = rawPit.replace(/^(SP|RP)\s*·\s*/, "");
+        kpis = [
+          [batL, "BATTING"],
+          [pitL, "PITCHING"],
+          [`${fmtRV(gm.sub1)} / ${fmtRV(gm.sub2)}`, `OFFENSE · PITCHING RV`],
+          [fmtRV(gm.rv), "TOTAL RUN VALUE"],
+        ];
+      } else if (isP) {
+        const statToks = (lineParts[0] === "SP" || lineParts[0] === "RP") ? lineParts.slice(1) : lineParts;
+        const ipTok = statToks.find((t) => t.endsWith("IP")) || statToks[0] || "—";
+        const kTok = statToks.find((t) => t.endsWith("K")) || "0 K";
+        const restToks = statToks.filter((t) => t !== ipTok && t !== kTok);
+        kpis = [
+          [ipTok, restToks.join(" · ") || "INNINGS PITCHED"],
+          [kTok, "STRIKEOUTS"],
+          [fmtRV(gm.sub2), state.splitSL && gm.stuff !== undefined
+            ? `EXECUTION · STUFF ${fmtRV(gm.stuff)} · LOC ${fmtRV(gm.loc)}`
+            : `EXECUTION RV · STUFF ${fmtRV(gm.sub1)}`],
+          [fmtRV(gm.rv), "TOTAL RUN VALUE"],
+        ];
+      } else {
+        const abTok = lineParts[0] || "—";
+        const extraTok = lineParts.slice(1).slice(0, 2).join(" · ") || "PLATE HIGHLIGHTS";
+        const hasExtra = lineParts.length > 1;
+        kpis = [
+          [abTok, abTok.includes("-for-") ? "HITS / AT BATS" : "GAME LINE"],
+          [hasExtra ? extraTok : "0 XBH · 0 BB", hasExtra ? "BATTING HIGHLIGHTS" : "NO EXTRA-BASE / BB"],
+          [fmtRV(gm.sub1), `OFFENSE RV · DEF ${fmtRV(gm.sub2)}`],
+          [fmtRV(gm.rv), "TOTAL RUN VALUE"],
+        ];
+      }
+
+      if (roundR(gm.rtg) >= 10.0) {
+        drawSupernovaShareGraphic(ctx, W, H, font, data, kpis);
+        return;
+      }
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+
+      // Left full-bleed rating color monolith (Swiss Split Monolith)
+      const splitX = 504;
+      const tierKey = tierCls(gm.rtg);
+      const actTheme = window.getActiveTheme ? window.getActiveTheme() : null;
+      const tObj = actTheme && (actTheme[tierKey] || (tierKey === "s10" ? actTheme.s9 : actTheme.s4));
+      if (tObj && tObj.grad) {
+        const g = ctx.createLinearGradient(0, 0, splitX, H);
+        tObj.grad.forEach(([stop, col]) => g.addColorStop(stop, col));
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = tierHex(gm.rtg);
+      }
+      ctx.fillRect(0, 0, splitX, H);
+
+      const fgMain = tObj ? tObj.fg : "#FFFFFF";
+      const fgDark = fgMain.toLowerCase() !== "#ffffff" && fgMain.toLowerCase() !== "#fde047";
+      ctx.fillStyle = fgDark ? "rgba(17,17,17,0.75)" : "rgba(255,255,255,0.85)";
+      ctx.font = `800 20px ${font}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("GAME QUALITY", 48, 52);
+
+      const rtgStr = fmtR(gm.rtg);
+      ctx.fillStyle = fgMain;
+      ctx.font = `800 ${rtgStr.length >= 4 ? 164 : 210}px ${font}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(rtgStr, splitX / 2, H / 2 - 36);
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = `700 24px ${font}`;
+      ctx.fillStyle = fgDark ? "rgba(17,17,17,0.92)" : "rgba(255,255,255,0.92)";
+      ctx.fillText(gm.matchup || gm.opp, 48, H - 118);
+      ctx.font = `600 20px ${font}`;
+      ctx.fillStyle = fgDark ? "rgba(17,17,17,0.72)" : "rgba(255,255,255,0.72)";
+      ctx.fillText(gm.date, 48, H - 82);
+
+      // Right pure white typographic stack
+      const rx = splitX + 52, rw = W - rx - 52;
+      ctx.fillStyle = "#666666";
+      ctx.font = `800 19px ${font}`;
+      ctx.fillText(`${p.t} · ${gm.role} · ${state.year} MLB`, rx, 52);
+
+      const parts = String(p.n || "").trim().split(/\s+/);
+      const firstNm = parts.length > 1 ? parts[0] : "";
+      const lastNm = parts.length > 1 ? parts.slice(1).join(" ") : p.n;
+      if (firstNm) {
+        const fFit = fitSingleText(ctx, firstNm, rw, 56, 36, 800, font);
+        const lFit = fitSingleText(ctx, lastNm, rw, 50, 30, 800, font);
+        ctx.fillStyle = "#000000";
+        ctx.font = `800 ${fFit.size}px ${font}`;
+        ctx.fillText(fFit.text, rx, 98);
+        ctx.font = `800 ${lFit.size}px ${font}`;
+        ctx.fillText(lFit.text, rx, 160);
+      } else {
+        const nFit = fitSingleText(ctx, p.n, rw, 56, 32, 800, font);
+        ctx.fillStyle = "#000000";
+        ctx.font = `800 ${nFit.size}px ${font}`;
+        ctx.fillText(nFit.text, rx, 128);
+      }
+
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(rx, 240); ctx.lineTo(W - 52, 240); ctx.stroke();
+
+      kpis.forEach(([v, l], i) => {
+        const y = 276 + i * 136;
+        const vFit = fitSingleText(ctx, String(v), rw, 62, 24, 800, font);
+        ctx.fillStyle = "#000000";
+        ctx.font = `800 ${vFit.size}px ${font}`;
+        ctx.fillText(vFit.text, rx, y);
+
+        const lFit = fitSingleText(ctx, String(l).toUpperCase(), rw, 16, 12, 800, font);
+        ctx.fillStyle = "#666666";
+        ctx.font = `800 ${lFit.size}px ${font}`;
+        ctx.fillText(lFit.text, rx + 2, y + 72);
+
+        if (i < 3) {
+          ctx.strokeStyle = "#EAEAEA";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(rx, y + 110); ctx.lineTo(W - 52, y + 110); ctx.stroke();
+        }
+      });
+
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(rx, 832); ctx.lineTo(W - 52, 832); ctx.stroke();
+
+      ctx.fillStyle = "#666666";
+      ctx.font = `800 16px ${font}`;
+      ctx.fillText("KEY PLAYS", rx, 858);
+
+      const showPlays = plays.slice(0, 5);
+      ctx.fillStyle = "#111111";
+      if (showPlays.length) {
+        showPlays.forEach((pl, i) => {
+          const cleanTitle = (pl.title || "Play").replace(/^Defense\s*·\s*/i, "Catch / ");
+          const txt = pl.vs ? `${pl.inn} ${cleanTitle} (${pl.vs})` : `${pl.inn} ${cleanTitle}`;
+          const pFit = fitSingleText(ctx, txt, rw, 25, 18, 700, font);
+          ctx.font = `700 ${pFit.size}px ${font}`;
+          ctx.fillText(pFit.text, rx, 892 + i * 40);
+        });
+      } else {
+        ctx.fillStyle = "#777777";
+        ctx.font = `600 20px ${font}`;
+        ctx.fillText("Game Quality Summary Card", rx, 898);
+      }
+
+      ctx.fillStyle = "#777777";
+      ctx.font = `600 17px ${font}`;
+      ctx.fillText(
+        `${state.year} Season ${fmtR(p.rtg)} · Avg ${fmtR(p.avg_g)} · ${fmtRV(p.rv)} RV`,
+        rx, H - 72
+      );
+    }
+
+    const STATIC_YEARS = [2026, 2025];
+    const STATIC_CACHE = {};
+
+    async function loadStaticYearData(yr) {
+      const key = String(yr);
+      if (STATIC_CACHE[key]) return STATIC_CACHE[key];
+      const res = await fetch(`./data/player_lookup_${key}.json`);
+      if (!res.ok) throw new Error(`Failed to load ${key} data`);
+      const js = await res.json();
+      const byUid = {};
+      (js.players || []).forEach((p) => { byUid[p.uid] = p; });
+      js._byUid = byUid;
+      STATIC_CACHE[key] = js;
+      return js;
+    }
+
+    function buildStaticMatchup(team, oppStr, scoreStr) {
+      const opp = String(oppStr || "").trim();
+      const sc = String(scoreStr || "").split("-").map((x) => x.trim());
+      if (sc.length !== 2) return opp;
+      if (opp.startsWith("@ ")) {
+        return `${team} ${sc[0]} – ${sc[1]} ${opp.slice(2).trim()}`;
+      }
+      if (opp.startsWith("vs ")) {
+        return `${opp.slice(3).trim()} ${sc[1]} – ${sc[0]} ${team}`;
+      }
+      return `${team} ${sc[0]} – ${sc[1]} ${opp}`;
+    }
+
+    async function openShareModal(gpk, uid) {
+      const mod = document.getElementById("share-modal");
+      document.getElementById("share-title").textContent = "LOADING GRAPHIC…";
+      mod.classList.add("open");
+      const cache = await loadStaticYearData(state.year);
+      const p = cache._byUid[uid];
+      const gRow = (cache.gamelogs[uid] || []).find((r) => Number(r[0]) === Number(gpk));
+      if (!p || !gRow) return;
+      const isP = p.kind === "PIT";
+      const isTWP = p.kind === "TWP";
+      const lineStr = String(gRow[4] || "");
+      const roleG = isP && lineStr.includes("·") ? lineStr.split("·")[0].trim() : p.pos;
+      state.shareData = {
+        gpk: Number(gpk),
+        player: p,
+        game: {
+          date: gRow[1],
+          opp: gRow[2],
+          score: gRow[3],
+          matchup: buildStaticMatchup(p.t, gRow[2], gRow[3]),
+          line: lineStr,
+          sub1: gRow[5],
+          sub2: gRow[6],
+          rv: gRow[7],
+          rtg: gRow[8],
+          role: roleG,
+          stuff: isP ? gRow[9] : (isTWP ? gRow[10] : undefined),
+          loc: isP ? gRow[10] : (isTWP ? gRow[11] : undefined),
+        },
+        plays: [],
+      };
+      document.getElementById("share-title").textContent =
+        `${state.shareData.player.n.toUpperCase()} · ${state.shareData.game.date}`;
+      drawShareGraphic();
+    }
+
+    function closeShareModal() {
+      document.getElementById("share-modal").classList.remove("open");
+    }
+
+    async function selectPlayer(uid) {
+      state.activeUid = uid;
+      const hit = state.players.find((x) => x.uid === uid);
+      if (hit) state.activeName = hit.n;
+      renderDirectory();
+      const cache = await loadStaticYearData(state.year);
+      const p = cache._byUid[uid];
+      if (!p) return;
+      state.detail = {
+        year: state.year,
+        player: p,
+        games: cache.gamelogs[uid] || [],
+      };
+      const u = new URL(window.location.href);
+      u.searchParams.set("uid", uid);
+      u.searchParams.set("year", String(state.year));
+      history.replaceState(null, "", u.toString());
+      renderProfile();
+    }
+
+    async function loadYear(reqYear, keepPlayer = false) {
+      const prevUid = state.activeUid;
+      const prevName = state.activeName || (state.detail && state.detail.player && state.detail.player.n) || "";
+      const targetYear = STATIC_YEARS.includes(Number(reqYear)) ? Number(reqYear) : STATIC_YEARS[0];
+      const js = await loadStaticYearData(targetYear);
+      state.year = js.season || targetYear;
+      state.years = STATIC_YEARS;
+      state.players = js.players || [];
+      state.teams = js.teams || [];
+
+      document.title = `${state.year} Game Quality Lookup — MLB`;
+      const ySel = document.getElementById("year-sel");
+      ySel.innerHTML = state.years.map((y) => `<option value="${y}">${y}</option>`).join("");
+      ySel.value = String(state.year);
+
+      const nBat = state.players.filter((p) => p.kind === "BAT").length;
+      const nSp = state.players.filter((p) => p.kind === "PIT" && p.pos === "SP").length;
+      const nRp = state.players.filter((p) => p.kind === "PIT" && p.pos === "RP").length;
+      document.getElementById("sub-line").textContent =
+        `${state.players.length.toLocaleString()} MLB players · Single-game & season game quality (1–10 RV · ${nBat} hitters · ${nSp} SP · ${nRp} RP)`;
+
+      const tSel = document.getElementById("team-sel");
+      const prevTeam = state.team;
+      tSel.innerHTML = `<option value="ALL">All 30 Teams</option>` +
+        state.teams.map((t) => `<option value="${t}">${t}</option>`).join("");
+      state.team = (prevTeam === "ALL" || state.teams.includes(prevTeam)) ? prevTeam : "ALL";
+      tSel.value = state.team;
+
+      const u = new URL(window.location.href);
+      u.searchParams.set("year", String(state.year));
+      if (keepPlayer && prevUid) {
+        u.searchParams.set("uid", prevUid);
+        history.replaceState(null, "", u.toString());
+        if (state.players.some((p) => p.uid === prevUid)) {
+          await selectPlayer(prevUid);
+          return;
+        }
+        state.activeUid = prevUid;
+        state.activeName = prevName;
+        state.detail = null;
+        renderDirectory();
+        document.getElementById("prof-panel").innerHTML =
+          `<div class="empty"><b>${esc(prevName || prevUid)}</b> has no ${state.year} MLB data. Switch years above or pick a player on the left.</div>`;
+        document.getElementById("chart-panel").style.display = "none";
+        document.getElementById("log-panel").style.display = "none";
+        return;
+      }
+      history.replaceState(null, "", u.toString());
+      renderDirectory();
+    }
+
+    async function init() {
+      const qsp = new URLSearchParams(window.location.search);
+      const qVal = qsp.get("q");
+      if (qVal) {
+        state.q = qVal;
+        document.getElementById("q-inp").value = qVal;
+      }
+      const yrParam = qsp.get("year");
+      await loadYear(yrParam, false);
+
+      document.getElementById("year-sel").onchange = async (e) => {
+        await loadYear(Number(e.target.value), true);
+      };
+
+      if (window.initThemeChooser) {
+        window.initThemeChooser(document.getElementById("theme-sel"), () => {
+          if (state.detail) renderChart(state.detail.player, state.detail.games);
+          if (state.shareData) drawShareGraphic();
+        });
+      }
+
+      const tSel = document.getElementById("team-sel");
+      tSel.onchange = () => { state.team = tSel.value; renderDirectory(); };
+
+      document.getElementById("sort-sel").onchange = (e) => { state.sort = e.target.value; renderDirectory(); };
+      document.getElementById("q-inp").oninput = (e) => { state.q = e.target.value; renderDirectory(); };
+
+      document.querySelectorAll("#role-seg button").forEach((b) => {
+        b.onclick = () => {
+          state.role = b.dataset.role;
+          document.querySelectorAll("#role-seg button").forEach((x) => x.classList.toggle("active", x === b));
+          renderDirectory();
+        };
+      });
+      document.querySelectorAll("#chart-mode button").forEach((b) => {
+        b.onclick = () => {
+          state.chartMode = b.dataset.mode;
+          document.querySelectorAll("#chart-mode button").forEach((x) => x.classList.toggle("active", x === b));
+          if (state.detail) renderChart(state.detail.player, state.detail.games);
+        };
+      });
+      document.querySelectorAll("#log-sort button").forEach((b) => {
+        b.onclick = () => {
+          state.logSort = b.dataset.lsort;
+          document.querySelectorAll("#log-sort button").forEach((x) => x.classList.toggle("active", x === b));
+          if (state.detail) renderLog(state.detail.player, state.detail.games);
+        };
+      });
+
+      document.getElementById("share-modal").onclick = closeShareModal;
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeShareModal();
+      });
+      document.getElementById("dl-png").onclick = () => {
+        if (!state.shareData) return;
+        const c = document.getElementById("share-canvas");
+        const slug = state.shareData.player.n.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        const a = document.createElement("a");
+        a.download = `${slug}_${state.shareData.game.date}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+      };
+      document.getElementById("copy-png").onclick = () => {
+        const btn = document.getElementById("copy-png");
+        const c = document.getElementById("share-canvas");
+        c.toBlob(async (blob) => {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy PNG"; }, 1400);
+          } catch (_) {
+            btn.textContent = "Use Download";
+            setTimeout(() => { btn.textContent = "Copy PNG"; }, 1400);
+          }
+        }, "image/png");
+      };
+
+      renderDirectory();
+      const uidParam = qsp.get("uid");
+      if (uidParam) {
+        if (state.players.some((p) => p.uid === uidParam)) {
+          await selectPlayer(uidParam);
+        } else {
+          state.activeUid = uidParam;
+          document.getElementById("prof-panel").innerHTML =
+            `<div class="empty">Player <b>${esc(uidParam)}</b> has no ${state.year} MLB data. Switch years above or pick a player on the left.</div>`;
+        }
+      } else {
+        const initial = filteredPlayers()[0] && filteredPlayers()[0].uid;
+        if (initial) await selectPlayer(initial);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
